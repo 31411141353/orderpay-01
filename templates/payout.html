@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}出款 - 支付管理系统{% endblock %}
+{% block nav_payout %}active{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h1 class="page-title">出款</h1>
+        <p class="page-description">选择预设出款配置并发起出款请求</p>
+    </div>
+
+    <form id="payoutForm" class="form-container">
+        <!-- Configuration Selection Card -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">选择出款配置</h2>
+                <p class="card-description">从预设配置中选择商户和出款信息</p>
+            </div>
+            <div class="card-content">
+                <div class="form-group">
+                    <label for="config" class="form-label">出款配置 *</label>
+                    <select id="config" class="form-select" required>
+                        <option value="">请选择出款配置</option>
+                        {% for config in payout_configs %}
+                        <option value="{{ config.id }}" data-config='{{ config | tojson }}'>
+                            {{ config.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Merchant Information Card -->
+        <div id="merchantInfoCard" class="card card-primary" style="display: none;">
+            <div class="card-header">
+                <h2 class="card-title">商户信息</h2>
+                <p class="card-description">当前配置的商户详情</p>
+            </div>
+            <div class="card-content">
+                <div class="info-grid-2">
+                    <div class="info-item">
+                        <p class="info-label">商户名称</p>
+                        <p class="info-value" id="merchantName"></p>
+                    </div>
+                    <div class="info-item">
+                        <p class="info-label">商户环境</p>
+                        <p class="info-value" id="merchantEnv"></p>
+                    </div>
+                    <div class="info-item">
+                        <p class="info-label">商户APP_ID</p>
+                        <p class="info-value" id="merchantAppId"></p>
+                    </div>
+                    <div class="info-item">
+                        <p class="info-label">商户密钥</p>
+                        <p class="info-value" id="merchantKey"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Configuration Card -->
+        <div id="paymentConfigCard" class="card card-primary" style="display: none;">
+            <div class="card-header">
+                <h2 class="card-title">支付配置</h2>
+                <p class="card-description">当前配置的支付方式和区域</p>
+            </div>
+            <div class="card-content">
+                <div class="info-grid-2">
+                    <div class="info-item">
+                        <p class="info-label">国家/地区</p>
+                        <p class="info-value" id="paymentCountry"></p>
+                    </div>
+                    <div class="info-item">
+                        <p class="info-label">支付方式</p>
+                        <p class="info-value" id="paymentMethodName"></p>
+                    </div>
+                    <div class="info-item">
+                        <p class="info-label">支付类型</p>
+                        <p class="info-value" id="paymentType"></p>
+                    </div>
+                    <div class="info-item">
+                        <p class="info-label">交易币种</p>
+                        <p class="info-value" id="tradeCurrency"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recipient Information Card -->
+        <div id="recipientInfoCard" class="card card-primary" style="display: none;">
+            <div class="card-header">
+                <h2 class="card-title">收款方信息</h2>
+                <p class="card-description">预设的收款方详细信息</p>
+            </div>
+            <div class="card-content">
+                <div id="recipientFields" class="info-grid-2"></div>
+            </div>
+        </div>
+
+        <!-- Order Information Card -->
+        <div id="orderInfoCard" class="card" style="display: none;">
+            <div class="card-header">
+                <h2 class="card-title">订单信息</h2>
+                <p class="card-description">填写订单号和交易金额</p>
+            </div>
+            <div class="card-content">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="orderId" class="form-label">商户订单号 *</label>
+                        <input type="text" id="orderId" class="form-input" placeholder="小于64个字符" maxlength="64" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="tradeAmount" class="form-label">交易金额 * (<span id="currencyLabel"></span>)</label>
+                        <input type="number" step="0.01" id="tradeAmount" class="form-input" placeholder="请输入交易金额" required>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-full">提交出款请求</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Response Data Card -->
+        <div id="payoutResponseCard" class="card card-response" style="display: none;">
+            <div class="card-header">
+                <h2 class="card-title">返回数据</h2>
+                <p class="card-description">出款请求响应信息</p>
+            </div>
+            <div class="card-content">
+                <textarea id="payoutResponseData" class="form-textarea-large" readonly placeholder="返回数据将在此显示..."></textarea>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/payout.js') }}"></script>
+{% endblock %}

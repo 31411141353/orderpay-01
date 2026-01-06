@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}下单 - 支付管理系统{% endblock %}
+{% block nav_contact %}active{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h1 class="page-title">全量收银台下单</h1>
+        <p class="page-description">配置商户信息并创建支付订单</p>
+    </div>
+
+    <form id="orderForm" class="form-container">
+        <!-- Merchant Configuration Card -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">商户配置</h2>
+                <p class="card-description">选择预设商户或自定义配置</p>
+            </div>
+            <div class="card-content">
+                <div class="form-group">
+                    <label for="merchant" class="form-label">选择商户</label>
+                    <select id="merchant" class="form-select">
+                        <option value="">请选择商户或自定义配置</option>
+                        {% for merchant in merchants %}
+                        <option value="{{ merchant.id }}" 
+                                data-environment="{{ merchant.environment }}"
+                                data-appid="{{ merchant.appId }}"
+                                data-key="{{ merchant.merchantKey }}">
+                            {{ merchant.name }}
+                        </option>
+                        {% endfor %}
+                        <option value="custom">自定义配置</option>
+                    </select>
+                </div>
+
+                <div id="merchantDisplay" class="merchant-display" style="display: none;">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <p class="info-label">商户环境</p>
+                            <p class="info-value" id="displayEnvironment"></p>
+                        </div>
+                        <div class="info-item">
+                            <p class="info-label">商户APP_ID</p>
+                            <p class="info-value" id="displayAppId"></p>
+                        </div>
+                        <div class="info-item">
+                            <p class="info-label">商户密钥</p>
+                            <p class="info-value">****************</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="customMerchantForm" class="custom-form" style="display: none;">
+                    <div class="form-group">
+                        <label for="environment" class="form-label">商户环境 *</label>
+                        <select id="environment" class="form-select">
+                            <option value="">请选择环境</option>
+                            <option value="online">生产环境 (online)</option>
+                            <option value="test">测试环境 (test)</option>
+                            <option value="sandbox">沙箱环境 (sandbox)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="appId" class="form-label">商户APP_ID *</label>
+                        <input type="text" id="appId" class="form-input" placeholder="请输入商户APP_ID">
+                    </div>
+                    <div id="merchantKeyGroup" class="form-group">
+                        <label for="merchantKey" class="form-label">商户密钥 *</label>
+                        <input type="text" id="merchantKey" class="form-input" placeholder="请输入商户密钥">
+                    </div>
+                    <p id="testEnvNote" class="form-note" style="display: none;">* 测试环境无需填写商户密钥</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Details Card -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">订单信息</h2>
+                <p class="card-description">填写订单详细信息</p>
+            </div>
+            <div class="card-content">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="orderNumber" class="form-label">订单号</label>
+                        <input type="text" id="orderNumber" class="form-input" value="1472737148">
+                    </div>
+                    <div class="form-group">
+                        <label for="closeTime" class="form-label">关单时间(秒)</label>
+                        <input type="text" id="closeTime" class="form-input" value="7200">
+                    </div>
+                    <div class="form-group form-group-full">
+                        <label for="productName" class="form-label">商品名称</label>
+                        <input type="text" id="productName" class="form-input" value="电脑">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Details Card -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">支付详情</h2>
+                <p class="card-description">配置金额和支付方式</p>
+            </div>
+            <div class="card-content">
+                <div class="payment-grid">
+                    <div class="form-group">
+                        <label for="price" class="form-label">价格</label>
+                        <input type="number" step="0.01" id="price" class="form-input" value="1.00">
+                    </div>
+                    <div class="form-group">
+                        <label for="country" class="form-label">国家</label>
+                        <input type="text" id="country" class="form-input" placeholder="CN">
+                    </div>
+                    <div class="form-group">
+                        <label for="currency" class="form-label">币种</label>
+                        <input type="text" id="currency" class="form-input" placeholder="CNY">
+                    </div>
+                    <div class="form-group">
+                        <label for="paymentMethod" class="form-label">支付方式类型</label>
+                        <input type="text" id="paymentMethod" class="form-input" placeholder="ALIPAY">
+                    </div>
+                    <div class="form-group">
+                        <label for="targetPrice" class="form-label">目标机构</label>
+                        <input type="text" id="targetPrice" class="form-input">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">结算</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Response Data Card -->
+        <div id="responseCard" class="card" style="display: none;">
+            <div class="card-header">
+                <h2 class="card-title">返回数据</h2>
+                <p class="card-description">服务器响应信息</p>
+            </div>
+            <div class="card-content">
+                <textarea id="responseData" class="form-textarea" readonly></textarea>
+            </div>
+        </div>
+
+        <!-- Payment Link Card -->
+        <div id="paymentLinkCard" class="card card-accent" style="display: none;">
+            <div class="card-header">
+                <h2 class="card-title">收银链接</h2>
+                <p class="card-description">使用此链接完成支付</p>
+            </div>
+            <div class="card-content">
+                <div class="link-container">
+                    <input type="text" id="paymentLink" class="form-input" readonly>
+                    <button type="button" class="btn btn-secondary" onclick="copyPaymentLink()">复制</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/contact.js') }}"></script>
+{% endblock %}
