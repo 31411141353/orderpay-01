@@ -1,4 +1,4 @@
-// Contact page functionality
+// 页面功能
 
 let selectedMerchantData = null
 
@@ -11,8 +11,14 @@ function showElement(elementId) {
 }
 
 function setElementValue(elementId, value) {
-  document.getElementById(elementId).value = value
+  const element = document.getElementById(elementId);
+  if (element.tagName.toLowerCase() === 'input' || element.tagName.toLowerCase() === 'select' || element.tagName.toLowerCase() === 'textarea') {
+    element.value = value;
+  } else {
+    element.textContent = value;
+  }
 }
+
 
 function getElementValue(elementId) {
   return document.getElementById(elementId).value
@@ -23,7 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const environmentSelect = document.getElementById("environment")
   const orderForm = document.getElementById("orderForm")
 
-  // Merchant selection handler
+  // 商户选择处理
   merchantSelect.addEventListener("change", function () {
     const selectedValue = this.value
     const selectedOption = this.options[this.selectedIndex]
@@ -51,9 +57,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   })
 
-  // Environment change handler for custom config
+  // 环境选择处理
   environmentSelect.addEventListener("change", function () {
-    const isTestEnv = this.value === "test"
+    const isTestEnv = this.value === "SIM"
     const merchantKeyGroup = document.getElementById("merchantKeyGroup")
     const testEnvNote = document.getElementById("testEnvNote")
 
@@ -66,7 +72,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   })
 
-  // Form submission handler
+  // 订单提交处理
   orderForm.addEventListener("submit", (e) => {
     e.preventDefault()
 
@@ -76,17 +82,17 @@ document.addEventListener("DOMContentLoaded", () => {
       appId: selectedMerchantData?.appId || getElementValue("appId"),
       merchantKey: selectedMerchantData?.merchantKey || getElementValue("merchantKey"),
       orderNumber: getElementValue("orderNumber"),
-      closeTime: getElementValue("closeTime"),
-      productName: getElementValue("productName"),
-      price: getElementValue("price"),
+      expireTime: getElementValue("expireTime"),
+      subject: getElementValue("subject"),
+      totalAmount: getElementValue("totalAmount"),
       country: getElementValue("country"),
       currency: getElementValue("currency"),
-      paymentMethod: getElementValue("paymentMethod"),
-      targetPrice: getElementValue("targetPrice"),
+      paymentMethodType: getElementValue("paymentMethodType"),
+      targetOrg: getElementValue("targetOrg"),
     }
 
-    // Send to backend
-    fetch("/api/create-order", {
+    // 发送到后端
+    fetch("/api/orderpay", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -95,13 +101,20 @@ document.addEventListener("DOMContentLoaded", () => {
     })
       .then((response) => response.json())
       .then((data) => {
-        if (data.success) {
-          const responseText = `${data.message}\n订单ID: ${data.orderId}\n状态: ${data.status}`
-          document.getElementById("responseData").value = responseText
-          document.getElementById("paymentLink").value = data.paymentLink
-          showElement("responseCard")
-          showElement("paymentLinkCard")
+        // 显示完整的后端响应
+        document.getElementById("responseData").value = JSON.stringify(data, null, 2)
+
+        // 如果响应中包含paymentLink字段，显示支付链接卡片
+        if (data.code === "APPLY_SUCCESS" && data.data && data.data.redirectUrl) {
+          const paymentLink = document.getElementById("paymentLink");
+          paymentLink.href = data.data.redirectUrl;
+          paymentLink.textContent = data.data.redirectUrl;
+          showElement("paymentLinkCard");
         }
+
+
+        // 始终显示响应卡片
+        showElement("responseCard")
       })
       .catch((error) => {
         console.error("Error:", error)
@@ -111,8 +124,11 @@ document.addEventListener("DOMContentLoaded", () => {
 })
 
 function copyPaymentLink() {
-  const paymentLink = document.getElementById("paymentLink")
-  paymentLink.select()
-  document.execCommand("copy")
-  alert("链接已复制到剪贴板")
+  const paymentLink = document.getElementById("paymentLink");
+  const url = paymentLink.href;
+
+  navigator.clipboard.writeText(url)
+    .then(() => {
+      alert("链接已复制到剪贴板");
+    });
 }

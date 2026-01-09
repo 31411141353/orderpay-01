@@ -1,4 +1,4 @@
-// Common utility functions
+// 页面元素操作
 
 function showElement(id) {
   const element = document.getElementById(id)

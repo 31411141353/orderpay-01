@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}支付管理系统{% endblock %}</title>
+    <title>{% block title %}下单页面{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
 </head>
 <body>
@@ -11,14 +11,14 @@
         <!-- Sidebar Navigation -->
         <aside class="sidebar">
             <div class="sidebar-content">
-                <h2 class="sidebar-title">支付管理系统</h2>
+                <h2 class="sidebar-title">下单页面</h2>
                 <nav class="nav-menu">
                     <a href="/contact" class="nav-item {% block nav_contact %}{% endblock %}">下单</a>
                     <a href="/payout" class="nav-item {% block nav_payout %}{% endblock %}">出款</a>
-                    <a href="#" class="nav-item">创建订阅</a>
-                    <a href="#" class="nav-item">订单查询</a>
-                    <a href="#" class="nav-item">退款</a>
-                    <a href="#" class="nav-item">链接支付</a>
+{#                    <a href="#" class="nav-item">创建订阅</a>#}
+{#                    <a href="#" class="nav-item">订单查询</a>#}
+{#                    <a href="#" class="nav-item">退款</a>#}
+{#                    <a href="#" class="nav-item">链接支付</a>#}
                 </nav>
             </div>
         </aside>

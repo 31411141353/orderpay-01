@@ -1,8 +1,8 @@
-// Payout page functionality
+// 出款页面脚本
 
 let currentConfigData = null
 
-// Field name translations
+// 出款表单字段标签
 const fieldLabels = {
   payeeAccountNo: "收款方账号",
   payeeName: "收款方全名",
@@ -39,7 +39,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const configSelect = document.getElementById("config")
   const payoutForm = document.getElementById("payoutForm")
 
-  // Configuration selection handler
+  // 出款配置选择处理
   configSelect.addEventListener("change", function () {
     const selectedOption = this.options[this.selectedIndex]
 
@@ -56,7 +56,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   })
 
-  // Form submission handler
+  // 出款提交处理
   payoutForm.addEventListener("submit", (e) => {
     e.preventDefault()
 
@@ -71,10 +71,10 @@ document.addEventListener("DOMContentLoaded", () => {
       tradeAmount: getElementValue("tradeAmount"),
     }
 
-    fetch("/api/create-payout", {
+    fetch("/api/payout", {
       method: "POST",
       headers: {
-        "Content-Type": "application/json",
+        "Content-Type": "application/json"
       },
       body: JSON.stringify(formData),
     })
@@ -95,19 +95,19 @@ document.addEventListener("DOMContentLoaded", () => {
 })
 
 function displayConfigDetails(config) {
-  // Display merchant info
+  // 显示商户信息
   setElementValue("merchantName", config.merchant.name)
   setElementValue("merchantEnv", config.merchant.environment)
   setElementValue("merchantAppId", config.merchant.appId)
   setElementValue("merchantKey", config.merchant.merchantKey ? "****************" : "无需密钥")
 
-  // Display payment config
+  // 显示付款配置
   setElementValue("paymentCountry", `${config.payout.countryName} (${config.payout.country})`)
   setElementValue("paymentMethodName", config.payout.paymentMethodName)
   setElementValue("paymentType", config.payout.paymentType)
   setElementValue("tradeCurrency", config.payout.tradeCurrency)
 
-  // Display recipient fields
+  // 显示收款方字段
   const recipientFieldsContainer = document.getElementById("recipientFields")
   recipientFieldsContainer.innerHTML = ""
 
@@ -128,10 +128,10 @@ function displayConfigDetails(config) {
     recipientFieldsContainer.appendChild(fieldDiv)
   }
 
-  // Update currency label
+  // 更新货币标签
   setElementValue("currencyLabel", config.payout.tradeCurrency)
 
-  // Show all cards
+  // 显示所有卡片
   showElement("merchantInfoCard")
   showElement("paymentConfigCard")
   showElement("recipientInfoCard")
