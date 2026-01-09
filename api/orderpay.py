@@ -83,17 +83,20 @@ def orderandpay(request_data):
         }
     }
 
+    # 序列化请求体，确保在所有环境下都有定义
+    json_request_body = json.dumps(
+        request_body,
+        ensure_ascii=False,
+        separators=(',', ':'),
+        sort_keys=True  # 确保字段按字母顺序排序
+    )
+
     # 根据环境生成签名
     if environment == 'SIM':
         signature = "testSign"
     else:
-        json_request_body = json.dumps(
-            request_body,
-            ensure_ascii=False,
-            separators=(',', ':'),
-            sort_keys=True  # 确保字段按字母顺序排序
-        )
         signature = create_sign(json_request_body, merchant_value, merchant_key)
+
 
     headers = {
         'Content-Type': 'application/json',

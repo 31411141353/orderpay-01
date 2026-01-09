@@ -111,14 +111,17 @@ document.addEventListener("DOMContentLoaded", () => {
           paymentLink.textContent = data.data.redirectUrl;
           showElement("paymentLinkCard");
         }
+        else {
+        hideElement("paymentLinkCard");
+      }
 
-
-        // 始终显示响应卡片
+        // 响应卡片
         showElement("responseCard")
       })
       .catch((error) => {
         console.error("Error:", error)
         alert("订单提交失败，请重试")
+        hideElement("paymentLinkCard");
       })
   })
 })
